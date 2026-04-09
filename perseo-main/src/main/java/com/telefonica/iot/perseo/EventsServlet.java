@@ -51,6 +51,8 @@ public class EventsServlet extends HttpServlet {
         ThreadContext.put("id", UUID.randomUUID().toString());
         ThreadContext.put(Constants.CORRELATOR_ID, "n/a");
         ThreadContext.put(Constants.TRANSACTION_ID, "n/a");
+        ThreadContext.put(Constants.SERVICE_FIELD, "n/a");
+        ThreadContext.put(Constants.SUBSERVICE_FIELD, "n/a");
         ServletContext sc = getServletContext();
         epService = Utils.initEPService(sc);
         logger.debug("init at events servlet");
