@@ -22,6 +22,7 @@
 package com.telefonica.iot.perseo;
 
 import java.util.HashMap;
+import java.util.Map;
 
 import org.json.JSONObject;
 import org.junit.After;
@@ -70,8 +71,8 @@ public class TimeRulesStoreTest {
     @Test
     public void testGetEmptyRuleMap() {
 
-        HashMap<String, JSONObject> emptyHasmap = new HashMap<String, JSONObject>();
-        HashMap<String, JSONObject> result = instance.getAllRulesInfo();
+        Map<String, JSONObject> emptyHasmap = new HashMap<String, JSONObject>();
+        Map<String, JSONObject> result = instance.getAllRulesInfo();
         logger.debug(String.format("testing ------- %s",result));
         assertEquals(result, emptyHasmap);
     }
@@ -96,7 +97,7 @@ public class TimeRulesStoreTest {
         body2.put("text", ruleText2);
         instance.saveTimeRules(body2.toString());
 
-        HashMap<String, JSONObject> result = instance.getAllRulesInfo();
+        Map<String, JSONObject> result = instance.getAllRulesInfo();
 
         assertEquals(2, result.size());
         JSONObject r1 = result.get("timer_test_rule1@ttestservice1/test/timerRule1");
@@ -133,7 +134,7 @@ public class TimeRulesStoreTest {
         body2.put("text", ruleText2);
         instance.saveTimeRules(body2.toString());
 
-        HashMap<String, JSONObject> result = instance.getAllRulesInfo();
+        Map<String, JSONObject> result = instance.getAllRulesInfo();
 
         assertEquals(2, result.size());
         JSONObject r1 = result.get("timer_test_rule3@ttestservice1/test/timerRule1");
@@ -171,11 +172,11 @@ public class TimeRulesStoreTest {
         body2.put("text", ruleText2);
         instance.saveTimeRules(body2.toString());
 
-        HashMap<String, JSONObject> result1 = instance.getAllRulesInfo();
+        Map<String, JSONObject> result1 = instance.getAllRulesInfo();
         assertEquals(2, result1.size());
 
         instance.removeTimeRule("timer_test_rule1@ttestservice1/test/timerRule1");
-        HashMap<String, JSONObject> result = instance.getAllRulesInfo();
+        Map<String, JSONObject> result = instance.getAllRulesInfo();
 
         assertEquals(1, result.size());
         JSONObject r1 = result.get("timer_test_rule1@ttestservice1/test/timerRule1");
@@ -209,7 +210,7 @@ public class TimeRulesStoreTest {
         instance.saveTimeRules(body2.toString());
 
         instance.cleanAllRules();
-        HashMap<String, JSONObject> result = instance.getAllRulesInfo();
+        Map<String, JSONObject> result = instance.getAllRulesInfo();
 
         assertEquals(0, result.size());
     }
