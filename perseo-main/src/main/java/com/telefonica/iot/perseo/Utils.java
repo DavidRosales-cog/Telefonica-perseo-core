@@ -249,9 +249,10 @@ public class Utils {
      */
     
     public static boolean DoHTTPPost(String urlStr, String content) {
+        HttpURLConnection urlConn = null;
         try {
             URL url = new URL(urlStr);
-            HttpURLConnection urlConn = (HttpURLConnection) url.openConnection();
+            urlConn = (HttpURLConnection) url.openConnection();
             urlConn.setDoOutput(true);
             urlConn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
             urlConn.setRequestProperty(Constants.CORRELATOR_HEADER, ThreadContext.get(Constants.CORRELATOR_ID));
@@ -279,11 +280,13 @@ public class Utils {
             } else {
                 logger.error(String.format("action response is not OK: %s %s",code,message));
                 InputStream error = urlConn.getErrorStream();
-                BufferedReader reader = new BufferedReader(new InputStreamReader(error));
-                for (String line; (line = reader.readLine()) != null;) {
-                    logger.error(String.format("action error response body: %s", line));
+                if (error != null) {
+                    BufferedReader reader = new BufferedReader(new InputStreamReader(error));
+                    for (String line; (line = reader.readLine()) != null;) {
+                        logger.error(String.format("action error response body: %s", line));
+                    }
+                    error.close();
                 }
-                error.close();
                 return false;
             }
         } catch (MalformedURLException me) {
@@ -292,6 +295,10 @@ public class Utils {
         } catch (IOException ioe) {
             logger.error(String.format("exception IOException: %s",ioe));
             return false;
+        } finally {
+            if (urlConn != null) {
+                urlConn.disconnect();
+            }
         }
     }
 
@@ -345,10 +352,10 @@ public class Utils {
         }
         StringBuilder sb = new StringBuilder();
         BufferedReader br = request.getReader();
-        String read = br.readLine();
-        while (read != null) {
-            sb.append(read);
-            read = br.readLine();
+        char[] buffer = new char[1024];
+        int charsRead;
+        while ((charsRead = br.read(buffer)) != -1) {
+            sb.append(buffer, 0, charsRead);
         }
         return sb.toString();
     }
