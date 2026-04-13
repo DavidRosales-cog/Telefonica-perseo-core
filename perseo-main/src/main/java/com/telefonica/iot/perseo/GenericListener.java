@@ -99,6 +99,8 @@ public class GenericListener implements UpdateListener {
             }
         } catch (PropertyAccessException pae) {
             LOGGER.error(String.format("doing action %s",pae));
+        } catch (Exception e) {
+            LOGGER.error(String.format("unexpected error doing action %s",e));
         }
     }
 }

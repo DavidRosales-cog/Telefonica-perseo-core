@@ -31,22 +31,19 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
 
 
 public final class TimeRulesStore {
 
-    private static TimeRulesStore INSTANCE;
-    private static final Logger LOGGER = LoggerFactory.getLogger(EventsServlet.class);
-    private HashMap<String, JSONObject> rulesInfo = new HashMap<String, JSONObject>();
+    private static final TimeRulesStore INSTANCE = new TimeRulesStore();
+    private static final Logger LOGGER = LoggerFactory.getLogger(TimeRulesStore.class);
+    private ConcurrentHashMap<String, JSONObject> rulesInfo = new ConcurrentHashMap<>();
 
     private TimeRulesStore() {
     }
 
     public static TimeRulesStore getInstance() {
-        if(INSTANCE == null) {
-            INSTANCE = new TimeRulesStore();
-        }
-
         return INSTANCE;
     }
 
@@ -88,9 +85,18 @@ public final class TimeRulesStore {
                 // Only "Timed Rules"
                 if (!strName.startsWith("ctxt$") && isTimeRule(ruleText)) {
 
+                    if (!strName.contains("@")) {
+                        LOGGER.error(String.format("invalid rule name format (missing '@'): %s", strName));
+                        continue;
+                    }
+
                     // Current active rule. Save header information by name
                     List<String> ruleName = new ArrayList(Arrays.asList(strName.split("@")));
                     List<String> context = new ArrayList(Arrays.asList(ruleName.get(1).split("/")));
+                    if (context.isEmpty()) {
+                        LOGGER.error(String.format("invalid context in rule name: %s", strName));
+                        continue;
+                    }
                     jo.getJSONObject(i).put("service", context.get(0));
                     context.remove(0);
                     jo.getJSONObject(i).put("subservice", "/" + String.join("/", context));
@@ -122,7 +128,7 @@ public final class TimeRulesStore {
      *
      * @return All rules information by name
      */
-    public HashMap<String, JSONObject> getAllRulesInfo() {
+    public ConcurrentHashMap<String, JSONObject> getAllRulesInfo() {
         return rulesInfo;
     }
 
@@ -157,6 +163,6 @@ public final class TimeRulesStore {
      *
      */
     public void cleanAllRules() {
-        rulesInfo = new HashMap<String, JSONObject>();
+        rulesInfo.clear();
     }
 }
