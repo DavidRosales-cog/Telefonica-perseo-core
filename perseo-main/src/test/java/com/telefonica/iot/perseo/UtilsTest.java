@@ -51,7 +51,7 @@ import java.net.InetSocketAddress;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.Level;
-import javax.servlet.ServletContext;
+import jakarta.servlet.ServletContext;
 import org.json.JSONObject;
 import org.json.JSONArray;
 import java.util.ArrayList;
