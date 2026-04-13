@@ -29,8 +29,8 @@ import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.ProtocolException;
 import java.net.URL;
+import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
 import org.eclipse.jetty.server.Server;
-import org.eclipse.jetty.servlet.ServletHandler;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -188,9 +188,9 @@ public class Help {
 
     public static Server getServer(Class klzz) {
         Server server = new Server(PORT);
-        ServletHandler handler = new ServletHandler();
+        ServletContextHandler handler = new ServletContextHandler();
+        handler.addServlet(klzz, "/*");
         server.setHandler(handler);
-        handler.addServletWithMapping(klzz, "/*");
         return server;
     }
  
