@@ -29,24 +29,28 @@ import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 
 public final class TimeRulesStore {
 
-    private static TimeRulesStore INSTANCE;
+    private static volatile TimeRulesStore INSTANCE;
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsServlet.class);
-    private HashMap<String, JSONObject> rulesInfo = new HashMap<String, JSONObject>();
+    private final ConcurrentHashMap<String, JSONObject> rulesInfo = new ConcurrentHashMap<>();
 
     private TimeRulesStore() {
     }
 
     public static TimeRulesStore getInstance() {
-        if(INSTANCE == null) {
-            INSTANCE = new TimeRulesStore();
+        if (INSTANCE == null) {
+            synchronized (TimeRulesStore.class) {
+                if (INSTANCE == null) {
+                    INSTANCE = new TimeRulesStore();
+                }
+            }
         }
-
         return INSTANCE;
     }
 
@@ -90,6 +94,10 @@ public final class TimeRulesStore {
 
                     // Current active rule. Save header information by name
                     List<String> ruleName = new ArrayList(Arrays.asList(strName.split("@")));
+                    if (ruleName.size() < 2) {
+                        LOGGER.error(String.format("invalid rule name format (missing '@'): %s", strName));
+                        continue;
+                    }
                     List<String> context = new ArrayList(Arrays.asList(ruleName.get(1).split("/")));
                     jo.getJSONObject(i).put("service", context.get(0));
                     context.remove(0);
@@ -122,7 +130,7 @@ public final class TimeRulesStore {
      *
      * @return All rules information by name
      */
-    public HashMap<String, JSONObject> getAllRulesInfo() {
+    public Map<String, JSONObject> getAllRulesInfo() {
         return rulesInfo;
     }
 
@@ -157,6 +165,6 @@ public final class TimeRulesStore {
      *
      */
     public void cleanAllRules() {
-        rulesInfo = new HashMap<String, JSONObject>();
+        rulesInfo.clear();
     }
 }

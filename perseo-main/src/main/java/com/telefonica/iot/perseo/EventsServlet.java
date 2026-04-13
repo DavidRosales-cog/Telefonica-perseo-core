@@ -91,6 +91,8 @@ public class EventsServlet extends HttpServlet {
             epService.getEventService().sendEventMap(eventMap, Constants.IOT_EVENT);
 
             logger.debug(String.format("event was sent: %s", eventMap));
+            response.setStatus(HttpServletResponse.SC_OK);
+            response.getOutputStream().print("{\"result\":\"ok\"}");
         } catch (Exception je) {
             try {
                 logger.error(String.format("error: %s" ,je));

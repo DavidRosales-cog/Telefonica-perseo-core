@@ -198,7 +198,7 @@ public class DateTimeUtils {
                 LocalDateTime.now().getMinute());
         ZonedDateTime isoDateZLDT = localDateTime.atZone(ZoneId.of(timeZone));
         Calendar dayTimeZoned = dateToUTC(String.valueOf(isoDateZLDT));
-        return dayTimeZoned.get(Calendar.HOUR);
+        return dayTimeZoned.get(Calendar.HOUR_OF_DAY);
     }
 
 }
